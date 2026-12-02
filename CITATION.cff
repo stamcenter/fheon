@@ -1,0 +1,44 @@
+cff-version: 1.2.0
+message: "If you use FHEON in your work, please cite it as below."
+title: "FHEON: A Configurable Framework for Developing Privacy-Preserving Neural Networks Using Homomorphic Encryption"
+version: 1.0.0
+license: MIT
+repository-code: "https://github.com/stamcenter/fheon"
+url: "https://fheon.pqcsecure.org"
+authors:
+  - family-names: Njungle
+    given-names: Nges Brian
+  - family-names: Jahns
+    given-names: Eric
+  - family-names: Kinsy
+    given-names: Michel A.
+preferred-citation:
+  type: article
+  title: "FHEON: A Configurable Framework for Developing Privacy-Preserving Neural Networks Using Homomorphic Encryption"
+  authors:
+    - family-names: Njungle
+      given-names: Nges Brian
+    - family-names: Jahns
+      given-names: Eric
+    - family-names: Kinsy
+      given-names: Michel A.
+  year: 2025
+  url: "https://arxiv.org/abs/2510.03996"
+  identifiers:
+    - type: other
+      value: "arXiv:2510.03996"
+references:
+  - type: article
+    title: "Towards Deep Encrypted Training: Low-Latency, Memory-Efficient, and High-Throughput Inference for Privacy-Preserving Neural Networks"
+    authors:
+      - family-names: Njungle
+        given-names: Nges Brian
+      - family-names: Jahns
+        given-names: Eric
+      - family-names: Kinsy
+        given-names: Michel A.
+    year: 2026
+    url: "https://arxiv.org/abs/2604.16834"
+    identifiers:
+      - type: other
+        value: "arXiv:2604.16834"

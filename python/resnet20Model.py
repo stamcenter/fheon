@@ -1,6 +1,5 @@
+
 # ***********************************************************************************************************************
-# @author: Nges Brian, Njungle
-# 
 # MIT License
 # Copyright (c) 2025 Secure, Trusted and Assured Microelectronics, Arizona State University
 #
@@ -92,8 +91,8 @@ class ResNet20(nn.Module):
         self.layer3_block3 = BasicBlock(channel_values[2], channel_values[2])
         
         # Fully connected layer
-        # self.avgpool = nn.avgpool2d(kernel_size=8)
-        self.avgpool = nn.avgpool2d(kernel_size=8)
+        # self.avgpool = nn.AvgPool2d(kernel_size=8)
+        self.avgpool = nn.AvgPool2d(kernel_size=8)
         self.fc = nn.Linear(channel_values[2], num_classes)
 
     def forward(self, x):

@@ -1,17 +1,23 @@
+# Build folders
+build/
+build-*/
 
-# Python cache + compiled files
+# Datasets (scripts/download_datasets.sh) and run outputs (keys, predictions, training state)
+datasets/*
+!datasets/README.md
+runtime/keys/
+runtime/training/
+runtime/results/*
+*.bin
+
+# Python
 __pycache__/
 *.py[cod]
-*/__pycache__/
-python/__pycache__/*
-python/*/__pycache__/*
+.venv/
+venv/
+.ipynb_checkpoints/
 
-build/*
-sskeys
-packages/*
-images/*
-HEkeys/*
-AllHEkeys/*
-AllHEKeys/*
-myenv/*
-
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store

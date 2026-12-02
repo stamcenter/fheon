@@ -1,0 +1,9 @@
+.git
+build
+build-*
+datasets
+runtime/keys
+**/__pycache__
+**/.venv
+**/.ipynb_checkpoints
+**/.DS_Store

@@ -1,0 +1,73 @@
+# FHEON @PROJECT_VERSION@ CMake package
+#
+#   find_package(FHEON 1.0 REQUIRED)
+#   target_link_libraries(<target> PRIVATE FHEON::fheon)
+#
+# FHEON::fheon carries the FHEON headers (#include <fheon.h>), and the OpenFHE the library was built with: its include
+# directories, compile flags (MATHBACKEND, -fopenmp, ...) and libraries. Variables:
+#   FHEON_VERSION          : version of the package
+#   FHEON_SECURITY_LEVEL   : security level compiled into the library (0: performance, not standard; else 128/192/256)
+#   FHEON_DATA_ROOT        : default root of weights/, datasets/ and runtime/ (utils::root_dir) of the consumers; the
+#                            FHEON_ROOT environment variable or --root override it at run time
+#   FHEON_OPENFHE_VERSION  : version of the OpenFHE the library was built with
+# Set FHEON_DATA_ROOT before find_package to compile another default data root into the consumers.
+
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+
+set(FHEON_SECURITY_LEVEL @FHEON_SECURITY_BITS@)
+set(FHEON_OPENFHE_VERSION "@FHEON_OPENFHE_VERSION@")
+if(NOT DEFINED FHEON_DATA_ROOT)
+    set(FHEON_DATA_ROOT "@FHEON_DATA_ROOT@")
+endif()
+
+# the OpenFHE the library was built with: the library and the consumer must share its MATHBACKEND and version
+if(NOT DEFINED OpenFHE_DIR AND EXISTS "@FHEON_OPENFHE_DIR@")
+    set(OpenFHE_DIR "@FHEON_OPENFHE_DIR@")
+endif()
+find_dependency(OpenFHE CONFIG)
+if(NOT "${BASE_OPENFHE_VERSION}" STREQUAL "${FHEON_OPENFHE_VERSION}")
+    message(WARNING "FHEON was built with OpenFHE ${FHEON_OPENFHE_VERSION}, found OpenFHE ${BASE_OPENFHE_VERSION} "
+                    "at ${OpenFHE_DIR}: set OpenFHE_DIR to the OpenFHE FHEON was built with")
+endif()
+if(OpenFHE_WITH_INTEL_HEXL)
+    find_dependency(HEXL CONFIG)
+endif()
+find_dependency(Threads)
+
+include("${CMAKE_CURRENT_LIST_DIR}/FHEONTargets.cmake")
+
+if(NOT TARGET FHEON::openfhe)
+    # OpenFHE's package config gives variables, not usage requirements: they are collected in FHEON::openfhe
+    add_library(FHEON::openfhe INTERFACE IMPORTED)
+    set(_fheon_includes "")
+    foreach(_fheon_dir "" "/third-party/include" "/core" "/pke" "/binfhe")
+        if(IS_DIRECTORY "${OpenFHE_INCLUDE}${_fheon_dir}")
+            list(APPEND _fheon_includes "${OpenFHE_INCLUDE}${_fheon_dir}")
+        endif()
+    endforeach()
+    # OpenFHE_CXX_FLAGS without -Werror (a newer compiler's warning must not stop the consumer's build)
+    separate_arguments(_fheon_flags UNIX_COMMAND "${OpenFHE_CXX_FLAGS}")
+    list(REMOVE_ITEM _fheon_flags "-Werror")
+    set(_fheon_libs ${OpenFHE_SHARED_LIBRARIES})
+    if(NOT OpenFHE_WITH_INTEL_HEXL)
+        list(REMOVE_ITEM _fheon_libs HEXL::hexl)
+    endif()
+    set_target_properties(FHEON::openfhe PROPERTIES
+        INTERFACE_INCLUDE_DIRECTORIES "${_fheon_includes}"
+        INTERFACE_COMPILE_OPTIONS "${_fheon_flags}"
+        INTERFACE_LINK_DIRECTORIES "${OpenFHE_LIBDIR}"
+        INTERFACE_LINK_LIBRARIES "${_fheon_libs}")
+    if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+        # DT_RPATH to the OpenFHE libraries: an LD_LIBRARY_PATH holding another OpenFHE does not replace them
+        set_target_properties(FHEON::openfhe PROPERTIES INTERFACE_LINK_OPTIONS "LINKER:--disable-new-dtags")
+    endif()
+    unset(_fheon_includes)
+    unset(_fheon_flags)
+    unset(_fheon_libs)
+endif()
+set_property(TARGET FHEON::fheon APPEND PROPERTY INTERFACE_LINK_LIBRARIES FHEON::openfhe)
+set_property(TARGET FHEON::fheon APPEND PROPERTY INTERFACE_COMPILE_DEFINITIONS "FHEON_SOURCE_DIR=\"${FHEON_DATA_ROOT}\"")
+
+check_required_components(FHEON)

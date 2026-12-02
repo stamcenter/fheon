@@ -1,1 +1,8 @@
 torch
+torchvision
+numpy
+tqdm
+scikit-learn
+matplotlib
+pillow
+onnx
