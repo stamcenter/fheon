@@ -665,7 +665,7 @@ void HEController::load_context() {
     if (utils::verbose_level >= 1) {
         cout << "Setting up bootstrapping for " << num_slots << " slots..." << endl;
     }
-    /** a leveled context (generate_leveled_context: MLPDiagonal, BasicMLP) has no bootstrapping (FHE is not enabled) */
+    /** a leveled context (generate_leveled_context: MLPDiagonal, MLP) has no bootstrapping (FHE is not enabled) */
     try {
         context->EvalBootstrapSetup(level_budget, bsgsDim, num_slots);
     } catch (const lbcrypto::OpenFHEException&) {

@@ -32,8 +32,8 @@ set(MODE "ALL" CACHE STRING "What to build: ALL, STANDARD_SINGLE_INPUT, DIAGONAL
 set_property(CACHE MODE PROPERTY STRINGS "ALL" "STANDARD_SINGLE_INPUT" "DIAGONAL_SINGLE_INPUT" "SINGLE_INPUTS" "STANDARD_BATCH_INPUTS" "TRAINING" "LIBRARY")
 
 # Model of the examples, by the base name of the source (ResNet20 for ResNet20Optimized.cpp, ResNet20Pipeline.cpp, ...)
-set(MODEL "ALL" CACHE STRING "Model of the examples: ALL, BasicMLP, LeNet5, ResNet20, ResNet34, VGG11 or VGG16")
-set_property(CACHE MODEL PROPERTY STRINGS "ALL" "BasicMLP" "LeNet5" "ResNet20" "ResNet34" "VGG11" "VGG16")
+set(MODEL "ALL" CACHE STRING "Model of the examples: ALL, MLP, LeNet5, ResNet20, ResNet34, VGG11 or VGG16")
+set_property(CACHE MODEL PROPERTY STRINGS "ALL" "MLP" "LeNet5" "ResNet20" "ResNet34" "VGG11" "VGG16")
 
 # Default number of test images of the single-input examples (--test-size overrides it at run time)
 set(TEST_SIZE "10" CACHE STRING "Default number of test images of the single-input examples")
@@ -65,8 +65,8 @@ if(NOT MODE MATCHES "^(ALL|STANDARD_SINGLE_INPUT|DIAGONAL_SINGLE_INPUT|SINGLE_IN
     message(FATAL_ERROR "MODE must be ALL, STANDARD_SINGLE_INPUT, DIAGONAL_SINGLE_INPUT, SINGLE_INPUTS, "
                         "STANDARD_BATCH_INPUTS, TRAINING or LIBRARY (got ${MODE})")
 endif()
-if(NOT MODEL MATCHES "^(ALL|BasicMLP|LeNet5|ResNet20|ResNet34|VGG11|VGG16)$")
-    message(FATAL_ERROR "MODEL must be ALL, BasicMLP, LeNet5, ResNet20, ResNet34, VGG11 or VGG16 (got ${MODEL})")
+if(NOT MODEL MATCHES "^(ALL|MLP|LeNet5|ResNet20|ResNet34|VGG11|VGG16)$")
+    message(FATAL_ERROR "MODEL must be ALL, MLP, LeNet5, ResNet20, ResNet34, VGG11 or VGG16 (got ${MODEL})")
 endif()
 
 string(TOUPPER "${SECURITY_LEVEL}" _fheon_sec)
@@ -246,7 +246,7 @@ function(fheon_example folder source test_size)
     string(REPLACE ".cpp" "" name ${source})
     string(REGEX MATCH "^[A-Za-z]+[0-9]+" base ${name})
     if(name MATCHES "MLP")
-        set(base "BasicMLP")
+        set(base "MLP")
     endif()
     if(NOT MODEL STREQUAL "ALL" AND NOT MODEL STREQUAL base)
         return()
@@ -258,7 +258,7 @@ function(fheon_example folder source test_size)
 endfunction()
 
 if(BUILD_STANDARD_SINGLE)
-    foreach(source BasicMLP.cpp LeNet5.cpp ResNet20Basic.cpp ResNet20DataPreprocessed.cpp ResNet20MultiChannels.cpp
+    foreach(source MLP.cpp LeNet5.cpp ResNet20Basic.cpp ResNet20DataPreprocessed.cpp ResNet20MultiChannels.cpp
                    ResNet20MultiChannelsAndSlots.cpp ResNet20Optimized.cpp ResNet34.cpp ResNet34Optimized.cpp
                    VGG11.cpp VGG11Optimized.cpp VGG16.cpp VGG16Optimized.cpp)
         fheon_example(single/standard ${source} ${TEST_SIZE})

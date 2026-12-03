@@ -34,7 +34,7 @@ endif()
 message(STATUS "FHEON ${FHEON_VERSION} found at ${FHEON_DIR} (OpenFHE ${FHEON_OPENFHE_VERSION}, security level "
                "${FHEON_SECURITY_LEVEL}, data root ${FHEON_DATA_ROOT})")
 
-set(MODEL "ALL" CACHE STRING "Model of the examples: ALL, BasicMLP, LeNet5, ResNet20, ResNet34, VGG11 or VGG16")
+set(MODEL "ALL" CACHE STRING "Model of the examples: ALL, MLP, LeNet5, ResNet20, ResNet34, VGG11 or VGG16")
 set(TEST_SIZE "10" CACHE STRING "Default number of test images of the single-input examples")
 
 # fheon_package_example(<folder> <source> <default test size>)
@@ -42,7 +42,7 @@ function(fheon_package_example folder source test_size)
     string(REPLACE ".cpp" "" name ${source})
     string(REGEX MATCH "^[A-Za-z]+[0-9]+" base ${name})
     if(name MATCHES "MLP")
-        set(base "BasicMLP")
+        set(base "MLP")
     endif()
     if(NOT MODEL STREQUAL "ALL" AND NOT MODEL STREQUAL base)
         return()

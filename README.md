@@ -31,7 +31,7 @@ The full documentation of FHEON is at [fheon.pqcsecure.org](https://fheon.pqcsec
 ```bash
 git clone --branch v1.6.1 https://github.com/openfheorg/openfhe-development.git
 cmake -S openfhe-development -B openfhe-development/build -DCMAKE_BUILD_TYPE=Release
-cmake --build openfhe-development/build --parallel
+cmake --build openfhe-development/build
 sudo cmake --install openfhe-development/build
 ```
 
@@ -44,7 +44,7 @@ git clone https://github.com/stamcenter/fheon.git
 cd fheon
 scripts/download_datasets.sh                 # CIFAR-10, CIFAR-100 and MNIST into datasets/
 cmake -S . -B build
-cmake --build build --parallel
+cmake --build build
 ./build/LeNet5 --test-size 10
 ```
 
@@ -72,7 +72,7 @@ Other options:
 | Option | Description | Default |
 | :--- | :--- | :--- |
 | `-DFHEON_BUILD_EXAMPLES=` | Build the examples (`OFF`: the library only). | `ON` |
-| `-DMODEL=` | Only the examples of one network: `BasicMLP`, `LeNet5`, `ResNet20`, `ResNet34`, `VGG11`, `VGG16`. | `ALL` |
+| `-DMODEL=` | Only the examples of one network: `MLP`, `LeNet5`, `ResNet20`, `ResNet34`, `VGG11`, `VGG16`. | `ALL` |
 | `-DTEST_SIZE=` | Default number of test images of the single-input examples. | `10` |
 | `-DSECURITY_LEVEL=` | `PERFORMANCE`, `128`, `192` or `256` (see [Security](#security)). | `PERFORMANCE` |
 | `-DOPENFHE_PREFIX=` | Install prefix of OpenFHE, when it is not in a standard location. | |
@@ -83,7 +83,7 @@ Other options:
 
 ```bash
 cmake -S . -B build -DMODE=DIAGONAL_SINGLE_INPUT -DMODEL=ResNet20
-cmake --build build --parallel
+cmake --build build
 ./build/ResNet20Diagonal --test-size 5
 ```
 
@@ -115,7 +115,7 @@ Only the library is installed, never the examples. To install elsewhere, configu
 
 ```bash
 cmake -S . -B build-128 -DSECURITY_LEVEL=128
-cmake --build build-128 --parallel
+cmake --build build-128
 ```
 
 Each security level needs its own build folder.
@@ -128,7 +128,7 @@ Install the library (system-wide, under `/usr/local`, by default):
 
 ```bash
 cmake -S . -B build-lib -DFHEON_BUILD_EXAMPLES=OFF
-cmake --build build-lib --parallel
+cmake --build build-lib
 sudo cmake --install build-lib
 ```
 
@@ -162,7 +162,7 @@ installed library.
 
 ```bash
 cmake -S examples -B build-examples [-DMODEL=LeNet5]
-cmake --build build-examples --parallel
+cmake --build build-examples
 ```
 
 Programs built against the installed library find `weights/`, `datasets/` and `runtime/` under the FHEON source folder
@@ -174,7 +174,7 @@ it was installed from; `--root <path>` or the `FHEON_ROOT` environment variable 
 
 | Folder | Programs |
 | :--- | :--- |
-| `examples/single/standard` | `BasicMLP`, `LeNet5`, `ResNet20Basic`, `ResNet20DataPreprocessed`, `ResNet20MultiChannels`, `ResNet20MultiChannelsAndSlots`, `ResNet20Optimized`, `ResNet34`, `ResNet34Optimized`, `VGG11`, `VGG11Optimized`, `VGG16`, `VGG16Optimized` |
+| `examples/single/standard` | `MLP`, `LeNet5`, `ResNet20Basic`, `ResNet20DataPreprocessed`, `ResNet20MultiChannels`, `ResNet20MultiChannelsAndSlots`, `ResNet20Optimized`, `ResNet34`, `ResNet34Optimized`, `VGG11`, `VGG11Optimized`, `VGG16`, `VGG16Optimized` |
 | `examples/single/diagonal` | `MLPDiagonal`, `LeNet5Diagonal`, `LeNet5KeyOptimizedDiagonal`, `ResNet20Diagonal`, `ResNet20OptimizedDiagonal`, `ResNet34Diagonal`, `VGG11Diagonal`, `VGG16Diagonal` |
 | `examples/batch/standard` | `LeNet5N16` (one batch of 16 images), `LeNet5Pipeline`, `ResNet20Pipeline`, `ResNet34Pipeline`, `VGG11Pipeline`, `VGG16Pipeline` (any number of images) |
 | `examples/training` | `ResNet20FineTune`, `ValidateTrainingPrimitives` |

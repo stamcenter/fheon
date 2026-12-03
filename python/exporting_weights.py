@@ -198,7 +198,7 @@ def replace_bn_with_identity(model):
 
 
 model_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'models', 'simple_mlp_2026-05-21.pth')  # Path to the trained model file
-weights_path = './../weights/basicmlp/'  # Directory to save the weights and biases
+weights_path = './../weights/mlp/'  # Directory to save the weights and biases
 
 
 # load resnet20 weights

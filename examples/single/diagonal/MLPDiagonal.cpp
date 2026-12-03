@@ -47,8 +47,8 @@ HEController fheonHEController(context);
 #endif
 
 int main(int argc, char *argv[]) {
-    weights_folder = utils::root_path("weights/basicmlp/");
-    predictions_file = utils::root_path("runtime/results/basicmlp/fhepredictions.txt");
+    weights_folder = utils::root_path("weights/mlp/");
+    predictions_file = utils::root_path("runtime/results/mlp/fhepredictions.txt");
     auto runtime_config = parse_runtime_args(argc, argv, DEFAULT_TEST_SIZE, INDEX_VALUE);
     int test_size = runtime_config.test_size;
     int index_value = runtime_config.index_value;
