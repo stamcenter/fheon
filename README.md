@@ -31,7 +31,7 @@ The full documentation of FHEON is at [fheon.pqcsecure.org](https://fheon.pqcsec
 ```bash
 git clone --branch v1.6.1 https://github.com/openfheorg/openfhe-development.git
 cmake -S openfhe-development -B openfhe-development/build -DCMAKE_BUILD_TYPE=Release
-cmake --build openfhe-development/build
+cmake --build openfhe-development/build --parallel
 sudo cmake --install openfhe-development/build
 ```
 
@@ -44,7 +44,7 @@ git clone https://github.com/stamcenter/fheon.git
 cd fheon
 scripts/download_datasets.sh                 # CIFAR-10, CIFAR-100 and MNIST into datasets/
 cmake -S . -B build
-cmake --build build
+cmake --build build --parallel
 ./build/LeNet5 --test-size 10
 ```
 
@@ -83,7 +83,7 @@ Other options:
 
 ```bash
 cmake -S . -B build -DMODE=DIAGONAL_SINGLE_INPUT -DMODEL=ResNet20
-cmake --build build
+cmake --build build --parallel
 ./build/ResNet20Diagonal --test-size 5
 ```
 
@@ -95,7 +95,7 @@ After any build, install the library (headers, `libfheon` and the CMake package 
 sudo cmake --install build                    # under /usr/local by default
 ```
 
-Only the library is installed, never the examples. To install elsewhere, configure with
+ To install elsewhere, configure with
 `-DCMAKE_INSTALL_PREFIX=<prefix>` (then `cmake --install build` needs no `sudo` if you own `<prefix>`).
 `sudo cmake --build build --target uninstall` removes the installed files. See
 [Using FHEON in Your Project](#using-fheon-in-your-project) to build against the installed library.
@@ -115,7 +115,7 @@ Only the library is installed, never the examples. To install elsewhere, configu
 
 ```bash
 cmake -S . -B build-128 -DSECURITY_LEVEL=128
-cmake --build build-128
+cmake --build build-128 --parallel
 ```
 
 Each security level needs its own build folder.
@@ -128,7 +128,7 @@ Install the library (system-wide, under `/usr/local`, by default):
 
 ```bash
 cmake -S . -B build-lib -DFHEON_BUILD_EXAMPLES=OFF
-cmake --build build-lib
+cmake --build build-lib --parallel
 sudo cmake --install build-lib
 ```
 
@@ -162,7 +162,7 @@ installed library.
 
 ```bash
 cmake -S examples -B build-examples [-DMODEL=LeNet5]
-cmake --build build-examples
+cmake --build build-examples --parallel
 ```
 
 Programs built against the installed library find `weights/`, `datasets/` and `runtime/` under the FHEON source folder

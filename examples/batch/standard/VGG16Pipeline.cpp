@@ -205,9 +205,7 @@ int main(int argc, char *argv[]) {
             rotkeys.push_back(batchController.generate_avgpool_batch_optimized_rotation_positions(stages[s].batchSize, stages[s].width, 2, 2));
         }
     }
-    vector<int> merge_keys;
-    for (int t = 1; t < groupIterations; t++) merge_keys.push_back(-t * (numSlots / groupIterations));
-    rotkeys.push_back(merge_keys);
+    rotkeys.push_back(batchController.generate_batch_accumulator_rotation_positions(numSlots, groupIterations));
     rotkeys.push_back(batchController.generate_batch_linear_packed_rotation_positions(1, fcPositions, blockSize));
     rotkeys.push_back(batchController.generate_batch_linear_packed_rotation_positions(fcPositions, fcPositions));
     vector<int> rotation_positions = serialize_rotation_keys(rotkeys);

@@ -108,6 +108,8 @@ public:
     vector <int> generate_sum_rotation_positions(int sumSize);
     vector <int> generate_batch_inputs_converter_rotation_positions(int batchSize, int inputChannels, int inputWidth, int baseIndex=64);
     vector <int> generate_normalization_rotation_positions(int inputSize);
+    /** rotations of the accumulator merge of the pipelines: part i (i = 1 ... numParts - 1) is placed at -i * numSlots / numParts */
+    vector <int> generate_batch_accumulator_rotation_positions(int numSlots, int numParts);
 
     vector<Ctext>   he_batch_convolution(HEController &fheonHEController, vector<Ctext>& encryptedInputs, vector<vector<vector<vector<vector<double>>>>>& rawKernelData, vector<vector<double>>& rawBiasData,
                             int batchSize, int inputWidth, int inputChannels, int outputChannels, int kernelWidth, int padding=0, int stride=1);

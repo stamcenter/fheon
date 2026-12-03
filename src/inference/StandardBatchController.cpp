@@ -1293,6 +1293,22 @@ Ctext StandardBatchController::he_batch_linear_memory_efficient(
 }
 
 
+/************************************ pipeline with accumulators ************************************/
+
+/**
+ * @brief Rotations of the accumulator merge of the pipelines: a stride-2 block leaves its images in the first numSlots / numParts
+ *        slots, and the accumulator adds part i rotated by -i * numSlots / numParts (i = 1 ... numParts - 1; part 0 is not rotated).
+ *
+ * @param numSlots Slots of the ciphertexts (not log2).
+ * @param numParts Parts merged by one accumulator (e.g. 4: a stride-2 block divides the slots used by 4).
+ * @return The rotation positions -i * numSlots / numParts.
+ */
+vector<int> StandardBatchController::generate_batch_accumulator_rotation_positions(int numSlots, int numParts){
+    vector<int> keys;
+    for (int i = 1; i < numParts; i++) keys.push_back(-i * (numSlots / numParts));
+    return keys;
+}
+
 /************************************ pipeline linear layers (one channel per ciphertext) ************************************/
 
 /**

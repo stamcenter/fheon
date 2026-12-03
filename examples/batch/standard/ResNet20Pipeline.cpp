@@ -176,9 +176,7 @@ int main(int argc, char *argv[]) {
             rotkeys.push_back(batchController.generate_convolution_batch_rotation_positions(stages[s].batchSize, stages[s].width, 3, 1, 2));
         }
     }
-    vector<int> merge_keys;
-    for (int t = 1; t < groupIterations; t++) merge_keys.push_back(-t * (numSlots / groupIterations));
-    rotkeys.push_back(merge_keys);
+    rotkeys.push_back(batchController.generate_batch_accumulator_rotation_positions(numSlots, groupIterations));
     rotkeys.push_back(batchController.generate_batch_linear_packed_rotation_positions(1, outputsPerBlock, blockSize));
     vector<int> rotation_positions = serialize_rotation_keys(rotkeys);
     cout << "This is the rotation positions (" << rotation_positions.size() << "): " << rotation_positions << endl;
