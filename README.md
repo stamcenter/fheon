@@ -1,15 +1,15 @@
 # FHEON - Configurable Framework for Building Encrypted Neural Networks
 
 FHEON is a C++ framework for building **privacy-preserving neural networks** with **homomorphic encryption (HE)**.
-It evaluates convolutional neural networks directly on encrypted data, so the data owner's inputs, the intermediate values and the predictions stay encrypted for the whole inference.
+It evaluates convolutional neural networks directly on encrypted data, so the data owner's inputs, the intermediate values and the predictions stay encrypted for the whole computation.
 
-FHEON is built on the **CKKS** scheme of the [OpenFHE](https://github.com/openfheorg/openfhe-development) library and gives researchers and developers ready-made encrypted layers to assemble their own networks, without writing the FHE boilerplate (packing, rotations, levels and bootstrapping) themselves.
+FHEON is built on the **CKKS** scheme of the [OpenFHE](https://github.com/openfheorg/openfhe-development) library and gives researchers and developers ready-made encrypted layers to assemble their own networks, without writing the FHE boilerplate (packing, rotations, levels and bootstrapping) and neural network layers (convolution, pooling, relu, fc etc) themselves.
 
 ### Key Features
 
-- **Encrypted CNN layers**: convolution (strided, padded, 1x1 shortcuts), average and global average pooling, fully connected layers and polynomial ReLU, in several variants trading rotation keys, levels and memory.
+- **Encrypted CNN layers**: convolution (strided, padded, shortcuts), average and global average pooling, fully connected layers and polynomial ReLU, in several variants trading rotation keys, levels and memory.
 - **Configurable**: every layer takes the usual parameters (input / output channels, kernel size, stride, padding).
-- **Single-input and batch inference**: low-latency evaluation of one input, and high-throughput, multithreaded evaluation of batches of inputs packed in the same ciphertexts.
+- **Single-input and batch inference**: low-latency evaluation of one input, and high-throughput evaluation of batches of inputs packed in the same ciphertexts.
 - **Encrypted training primitives**: forward and backward passes for fine-tuning on encrypted data.
 - **Installable library**: `find_package(FHEON)` and `#include <fheon.h>` in your own CMake project.
 - **Complete examples**: MLP, LeNet-5, ResNet-20, ResNet-34, VGG-11 and VGG-16 on MNIST, CIFAR-10 and CIFAR-100, with
@@ -19,7 +19,29 @@ FHEON is built on the **CKKS** scheme of the [OpenFHE](https://github.com/openfh
 
 The full documentation of FHEON is at [fheon.pqcsecure.org](https://fheon.pqcsecure.org).
 
+Try out encrypted models on FHEON Studio [https://fheon-studio.ascslab-tools.org](https://fheon-studio.ascslab-tools.org). 
+
 ---
+
+## Repository Layout
+
+```
+include/fheon.h         all of FHEON in one include
+include/fheon/          public headers
+  core/                 HEController: CKKS context, keys, encryption, bootstrapping
+  inference/            StandardController, DiagonalController, StandardBatchController (and their base ANNController)
+  training/             encrypted training: forward, backward and support controllers
+  utils/                data loading, images, runtime arguments, helpers
+src/                    library sources (same layout as include/fheon)
+examples/               example networks (built in-tree, or against the installed library with examples/CMakeLists.txt)
+weights/                trained weights of the example networks (CSV)
+python/                 PyTorch models of the examples and the weight export
+scripts/                download_datasets.sh
+docker/                 Dockerfile: OpenFHE and FHEON in one image
+templates/              CMake templates: package config, uninstall script, version header
+datasets/               downloaded datasets (not in git)
+runtime/                keys and results written by the examples (not in git)
+```
 
 ## Requirements
 
@@ -31,7 +53,7 @@ The full documentation of FHEON is at [fheon.pqcsecure.org](https://fheon.pqcsec
 ```bash
 git clone --branch v1.6.1 https://github.com/openfheorg/openfhe-development.git
 cmake -S openfhe-development -B openfhe-development/build -DCMAKE_BUILD_TYPE=Release
-cmake --build openfhe-development/build --parallel
+cmake --build openfhe-development/build
 sudo cmake --install openfhe-development/build
 ```
 
@@ -44,7 +66,7 @@ git clone https://github.com/stamcenter/fheon.git
 cd fheon
 scripts/download_datasets.sh                 # CIFAR-10, CIFAR-100 and MNIST into datasets/
 cmake -S . -B build
-cmake --build build --parallel
+cmake --build build
 ./build/LeNet5 --test-size 10
 ```
 
@@ -83,7 +105,7 @@ Other options:
 
 ```bash
 cmake -S . -B build -DMODE=DIAGONAL_SINGLE_INPUT -DMODEL=ResNet20
-cmake --build build --parallel
+cmake --build build
 ./build/ResNet20Diagonal --test-size 5
 ```
 
@@ -95,7 +117,7 @@ After any build, install the library (headers, `libfheon` and the CMake package 
 sudo cmake --install build                    # under /usr/local by default
 ```
 
- To install elsewhere, configure with
+Only the library is installed, never the examples. To install elsewhere, configure with
 `-DCMAKE_INSTALL_PREFIX=<prefix>` (then `cmake --install build` needs no `sudo` if you own `<prefix>`).
 `sudo cmake --build build --target uninstall` removes the installed files. See
 [Using FHEON in Your Project](#using-fheon-in-your-project) to build against the installed library.
@@ -107,18 +129,15 @@ sudo cmake --install build                    # under /usr/local by default
 `SECURITY_LEVEL` is compiled into the library and sets the CKKS parameters of every network:
 
 * `PERFORMANCE` (default) uses the parameters FHEON was tuned with: the ring dimension chosen for each network and a
-  sparse ternary secret. **These parameters do not meet a standard security level** (`HEStd_NotSet`); use them for
+  sparse ternary secret. **These parameters do not meet a standard security level** thus should only be used for
   experiments and performance studies only.
-* `128`, `192` and `256` follow the homomorphic encryption security standard: OpenFHE chooses the smallest ring
-  dimension that gives the requested security for each network's modulus chain. Expect larger keys, more memory and
+* `128`, `192` and `256` follow the homomorphic encryption security standard. Expect larger keys, more memory and
   longer run times than with `PERFORMANCE`.
 
 ```bash
 cmake -S . -B build-128 -DSECURITY_LEVEL=128
-cmake --build build-128 --parallel
+cmake --build build-128
 ```
-
-Each security level needs its own build folder.
 
 ---
 
@@ -128,11 +147,10 @@ Install the library (system-wide, under `/usr/local`, by default):
 
 ```bash
 cmake -S . -B build-lib -DFHEON_BUILD_EXAMPLES=OFF
-cmake --build build-lib --parallel
+cmake --build build-lib
 sudo cmake --install build-lib
 ```
 
-Only the library is installed, never the examples, so a build with the examples on installs the same files.
 Use `-DCMAKE_INSTALL_PREFIX=<prefix>` to install elsewhere, and then give the same prefix to your project with
 `-DCMAKE_PREFIX_PATH=<prefix>`. `sudo cmake --build build-lib --target uninstall` removes the installed files.
 
@@ -157,12 +175,11 @@ int main() {
 ```
 
 `FHEON::fheon` brings the FHEON headers and the OpenFHE that FHEON was built with (include directories, compile flags,
-libraries). `examples/CMakeLists.txt` is a complete project of this kind: it builds every example against the
-installed library.
+libraries). `examples/CMakeLists.txt` builds every example against the installed library.
 
 ```bash
 cmake -S examples -B build-examples [-DMODEL=LeNet5]
-cmake --build build-examples --parallel
+cmake --build build-examples
 ```
 
 Programs built against the installed library find `weights/`, `datasets/` and `runtime/` under the FHEON source folder
@@ -204,25 +221,7 @@ Every example accepts:
 
 ---
 
-## Repository Layout
 
-```
-include/fheon.h         all of FHEON in one include
-include/fheon/          public headers
-  core/                 HEController: CKKS context, keys, encryption, bootstrapping
-  inference/            StandardController, DiagonalController, StandardBatchController (and their base ANNController)
-  training/             encrypted training: forward, backward and support controllers
-  utils/                data loading, images, runtime arguments, helpers
-src/                    library sources (same layout as include/fheon)
-examples/               example networks (built in-tree, or against the installed library with examples/CMakeLists.txt)
-weights/                trained weights of the example networks (CSV)
-python/                 PyTorch models of the examples and the weight export
-scripts/                download_datasets.sh
-docker/                 Dockerfile: OpenFHE and FHEON in one image
-templates/              CMake templates: package config, uninstall script, version header
-datasets/               downloaded datasets (not in git)
-runtime/                keys and results written by the examples (not in git)
-```
 
 ### Docker
 
